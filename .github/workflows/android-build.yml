@@ -1,0 +1,35 @@
+name: Android APK
+
+on:
+  workflow_dispatch:        # permite ejecutarlo a mano
+  push:
+    branches: [ main ]      # o tu rama principal
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x ./gradlew
+
+      # Si tu módulo se llama "app", no cambies nada
+      # Usa assembleDebug para obtener un APK instalable sin firmar-release
+      - name: Build Debug APK
+        run: ./gradlew clean :app:assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qrevo-app-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
